@@ -26,6 +26,7 @@ const fecha = /^\d{4}-\d{2}-\d{2}$/;
 const esFinanzas = !!(roster.diezmo || roster.pucallpa || roster.constructora);
 if (Array.isArray(roster.claves)) { if (!roster.claves.length) throw new Error("'claves' está vacío"); }
 else if (Array.isArray(roster.ideas)) { if (!roster.ideas.length) throw new Error("'ideas' está vacío"); } // ideas.json: {"ideas":[{"id","fecha","texto"}]} -> ideas.enc.json
+else if (roster.lima && typeof roster.lima === "object") { if (!roster.lima.actualizado) throw new Error("lima: falta 'actualizado'"); } // lima.json: {"lima":{actualizado,porVerificar,...}} -> lima.enc.json
 else if (esFinanzas) {
   for (const [k, campo] of [["diezmo", "pagos"], ["pucallpa", "dias"], ["constructora", "movs"]])
     for (const x of (roster[k] && roster[k][campo]) || [])
@@ -58,4 +59,4 @@ writeFileSync(salida, JSON.stringify({
   v: 2, alg: "ECDH-P256+HKDF-SHA256+A256GCM", kid: pubJwk.kid || null,
   epk: { kty: epk.kty, crv: epk.crv, x: epk.x, y: epk.y }, salt: b64(salt), iv: b64(iv), ct: b64(ct),
 }) + "\n");
-console.log(`Listo: ${salida} (${roster.claves ? roster.claves.length + " claves" : roster.ideas ? roster.ideas.length + " ideas" : esFinanzas ? "finanzas" : roster.guardias.length + " guardias"}). Sube solo ${salida}; nunca subas el archivo sin cifrar.`);
+console.log(`Listo: ${salida} (${roster.claves ? roster.claves.length + " claves" : roster.ideas ? roster.ideas.length + " ideas" : esFinanzas ? "finanzas" : roster.lima ? "lima" : roster.guardias.length + " guardias"}). Sube solo ${salida}; nunca subas el archivo sin cifrar.`);
